@@ -2544,68 +2544,11 @@ async def error_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         logger.error(f"Error in error_handler: {e}")
 
 # === MAIN FUNCTION ===
-def main():
+async def main():
     try:
         app = ApplicationBuilder().token(BOT_TOKEN).build()
 
-        registration_handler = ConversationHandler(
-            entry_points=[
-                MessageHandler(filters.Regex("^📝 Register for Premium$") | filters.Regex("^📝 Premium Resources$"), register)
-            ],
-            states={
-                NAME: [MessageHandler(filters.TEXT & ~filters.COMMAND, get_name)],
-                PHONE: [MessageHandler(filters.TEXT & ~filters.COMMAND, get_phone)],
-                GRADE: [CallbackQueryHandler(get_grade, pattern="^grade_")],
-                RECEIPT: [MessageHandler(filters.PHOTO, get_receipt)],
-            },
-            fallbacks=[CommandHandler("cancel", cancel_registration)],
-        )
-
-        add_resource_handler = ConversationHandler(
-            entry_points=[CommandHandler("addresource", add_resource_start)],
-            states={
-                ADD_RESOURCE_ACCESS: [CallbackQueryHandler(add_resource_access, pattern="^add_access_")],
-                ADD_RESOURCE_GRADE: [CallbackQueryHandler(add_resource_grade, pattern="^add_grade_")],
-                ADD_RESOURCE_SUBJECT: [CallbackQueryHandler(add_resource_subject, pattern="^add_subject_")],
-                ADD_RESOURCE_CATEGORY: [CallbackQueryHandler(add_resource_category, pattern="^add_category_")],
-                ADD_RESOURCE_UNIT: [CallbackQueryHandler(add_resource_unit, pattern="^add_unit_")],
-                ADD_RESOURCE_FILE: [
-                    MessageHandler(
-                        filters.PHOTO | filters.Document.ALL | filters.VIDEO | 
-                        (filters.TEXT & ~filters.COMMAND), 
-                        add_resource_file
-                    )
-                ],
-            },
-            fallbacks=[CommandHandler("cancel", cancel_registration)],
-        )
-
-        subscriber_handler = ConversationHandler(
-            entry_points=[CommandHandler("subscribers", manage_subscribers)],
-            states={
-                MANAGE_SUBSCRIBERS: [CallbackQueryHandler(manage_subscriber, pattern="^manage_")],
-                DELETE_SUBSCRIBER: [
-                    CallbackQueryHandler(delete_subscriber, pattern=r"^(delete|message|edit)_"),
-                    CallbackQueryHandler(manage_subscribers, pattern="^manage_subscribers$"),
-                ],
-                EDIT_SUBSCRIBER: [
-                    CallbackQueryHandler(edit_subscriber, pattern=r"^(edit_|manage_subscribers$)"),
-                    MessageHandler(filters.TEXT & ~filters.COMMAND, save_subscriber_edit),
-                ],
-                BAN_DURATION: [CallbackQueryHandler(ban_duration_handler, pattern=r"^ban_duration_")],
-                SEND_MESSAGE: [MessageHandler(filters.TEXT & ~filters.COMMAND, send_admin_message)],
-            },
-            fallbacks=[CommandHandler("cancel", cancel_registration)],
-        )
-
-        banned_users_handler = ConversationHandler(
-            entry_points=[CallbackQueryHandler(manage_banned_users, pattern="^manage_banned_users$")],
-            states={
-                UNBAN_USER: [CallbackQueryHandler(unban_user, pattern=r"^(unban_|admin_dashboard$)")],
-            },
-            fallbacks=[CommandHandler("cancel", cancel_registration)],
-        )
-
+        # Register your ConversationHandlers (as-is)
         app.add_handler(CommandHandler("start", start))
         app.add_handler(CommandHandler("help", help_command))
         app.add_handler(CommandHandler("stats", admin_stats))
@@ -2641,7 +2584,8 @@ def main():
         app.add_error_handler(error_handler)
 
         logger.info("Bot is starting...")
-        app.run_polling()
+        await app.run_polling()
+
     except Exception as e:
         logger.critical(f"Fatal error in main: {e}")
 
